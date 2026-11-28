@@ -1,0 +1,69 @@
+# Line comment
+
+// eg
+
+==>
+
+Program(LineComment)
+
+# Single container comment
+
+//! eg
+
+==>
+
+Program(ContainerDocComment)
+
+# Container comment
+
+//! whut
+//! line two //! yeah
+
+==>
+
+Program(ContainerDocComment)
+
+# Doc comment
+
+/// ddd
+var a;
+
+==>
+
+Program(DocComment,Decl(GlobalVarDecl(VarDeclProto(var,Name))))
+
+# field doc comment
+
+const s = struct {
+  /// doc comment
+  a: u32,
+
+  /// doc comment
+  // comment
+  /// doc comment
+  b: u32,
+};
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(TypeExpr(ContainerDecl(ContainerDeclType(struct),ContainerBlock("{",ContainerField(DocComment,FieldName,TypeExpr(Identifier)),ContainerField(DocComment,FieldName,TypeExpr(Identifier)),"}")))))))
+
+# multiline string with comment in middle
+
+const s1 =
+    \\one
+    //\\two)
+    \\three
+;
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(TypeExpr(StringLiteral)))))
+
+# four slashes
+
+//// linker state
+
+==>
+
+Program(LineComment)

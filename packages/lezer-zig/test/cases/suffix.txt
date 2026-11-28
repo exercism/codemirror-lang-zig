@@ -1,0 +1,9 @@
+# Field access
+
+fn one() string {
+  return a.b;
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(Expr(return,Expr(TypeExpr(Identifier,SuffixOp(FieldAccess(Identifier)))))),"}")))

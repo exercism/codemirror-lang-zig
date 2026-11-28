@@ -1,0 +1,21 @@
+# anytype
+
+fn fun(a : anytype) noreturn {
+  print(a);
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",ParamDecl(ParamName,ParamType(anytype)),")"),TypeExpr(Identifier)),Block("{",Statement(Expr(TypeExpr(Callee,FnCallArgs("(",Expr(TypeExpr(Identifier)),")")))),"}")))
+
+# doc comment
+
+fn fun(
+  /// the doc comment for param a
+  noalias a : u32) noreturn {
+  print(a);
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",ParamDecl(DocComment,noalias,ParamName,ParamType(TypeExpr(Identifier))),")"),TypeExpr(Identifier)),Block("{",Statement(Expr(TypeExpr(Callee,FnCallArgs("(",Expr(TypeExpr(Identifier)),")")))),"}")))

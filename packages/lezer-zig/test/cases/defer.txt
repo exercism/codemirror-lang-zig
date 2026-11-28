@@ -1,0 +1,25 @@
+# defer
+
+fn fun() noreturn {
+  var a = alloc();
+  defer free();
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(VarDeclProto(var,Name),Expr(TypeExpr(Callee,FnCallArgs("(",")")))),Statement(defer,BlockExprStatement(AssignExpr(Expr(TypeExpr(Callee,FnCallArgs("(",")")))))),"}")))
+
+# errdefer
+
+fn fun() u32 {
+  var a = alloc();
+  defer free();
+  errdefer exit();
+  if (a)
+    return 0;
+  return error.OutOfPie;
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(VarDeclProto(var,Name),Expr(TypeExpr(Callee,FnCallArgs("(",")")))),Statement(defer,BlockExprStatement(AssignExpr(Expr(TypeExpr(Callee,FnCallArgs("(",")")))))),Statement(errdefer,BlockExprStatement(AssignExpr(Expr(TypeExpr(Callee,FnCallArgs("(",")")))))),Statement(IfStatement(IfPrefix(if,"(",Expr(TypeExpr(Identifier)),")"),AssignExpr(Expr(return,Expr(TypeExpr(Integer)))))),Statement(Expr(return,Expr(TypeExpr(error,Identifier)))),"}")))

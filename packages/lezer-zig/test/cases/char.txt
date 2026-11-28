@@ -1,0 +1,9 @@
+# literal
+
+const ch = 'a';
+const constx = 'a';
+const xconst = 'a';
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(TypeExpr(CharLiteral)))),Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(TypeExpr(CharLiteral)))),Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(TypeExpr(CharLiteral)))))

@@ -1,0 +1,42 @@
+# literal
+
+const utf = "abc";
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(TypeExpr(StringLiteral)))))
+
+# escape
+
+const utf = "\tabc\n";
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(TypeExpr(StringLiteral)))))
+
+# utf
+
+const utf = "\u{1EC7}";
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(TypeExpr(StringLiteral)))))
+
+# hex
+
+const invalid_utf8 = "\xff\xfe";
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(TypeExpr(StringLiteral)))))
+
+# multiline
+
+const utf = \\ this looks
+            \\ so much
+            \\ like a comment.
+; // and this is weird
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(TypeExpr(StringLiteral)))),LineComment)

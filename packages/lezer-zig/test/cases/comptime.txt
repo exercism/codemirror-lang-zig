@@ -1,0 +1,41 @@
+# Decl
+
+var a : u8;
+comptime { a = 1; }
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(var,Name,TypeExpr(Identifier)))),ComptimeDecl(comptime,Block("{",Statement(Expr(TypeExpr(Identifier)),AssignOp,Expr(TypeExpr(Integer))),"}")))
+
+# Valid
+
+test "comptime" {
+  const f3 = comptime blk: {
+    break :blk fib(3);
+  };
+  //try std.testing.expect(f3 > 0);
+}
+
+==>
+
+Program(TestDecl(test,TestName(StringLiteralSingle),Block("{",Statement(VarDeclProto(const,Name),Expr(comptime,Expr(TypeExpr(LabeledTypeExpr(BlockLabel(Identifier),Block("{",Statement(Expr(break,BreakLabel(Identifier),Expr(TypeExpr(Callee,FnCallArgs("(",Expr(TypeExpr(Integer)),")"))))),"}")))))),LineComment,"}")))
+
+# type expr
+
+comptime comptime a = 0,
+
+var a : comptime u32;
+
+==>
+
+Program(ContainerField(TypeExpr(comptime,TypeExpr(comptime,TypeExpr(Identifier))),Expr(TypeExpr(Integer))),Decl(GlobalVarDecl(VarDeclProto(var,Name,TypeExpr(comptime,TypeExpr(Identifier))))))
+
+# statement
+
+fn f() noreturn {
+ comptime a = a + 1;
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(Expr(comptime,Expr(TypeExpr(Identifier))),AssignOp,Expr(BinaryExpr(Expr(TypeExpr(Identifier)),AdditionOp,Expr(TypeExpr(Integer))))),"}")))

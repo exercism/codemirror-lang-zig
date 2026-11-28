@@ -1,0 +1,26 @@
+# block expr
+
+fn main () noreturn {
+  while (1)
+    b: {
+      break :b;
+    }
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(LoopStatement(WhileStatement(WhilePrefix(while,"(",Expr(TypeExpr(Integer)),")"),BlockLabel(Identifier),Block("{",Statement(Expr(break,BreakLabel(Identifier))),"}")))),"}")))
+
+# break outer
+
+fn testBreakOuter(array) !void {
+    outer: for (array) |_| {
+        for (array) |_| {
+            break :outer;
+        }
+    }
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",ParamDecl(ParamType(TypeExpr(Identifier))),")"),TypeExpr(Identifier)),Block("{",Statement(BlockLabel(Identifier),LoopStatement(ForStatement(ForPrefix(for,"(",ForArgList(ForItem(Expr(TypeExpr(Identifier)))),")",PtrListPayload(PayloadName)),Block("{",Statement(LoopStatement(ForStatement(ForPrefix(for,"(",ForArgList(ForItem(Expr(TypeExpr(Identifier)))),")",PtrListPayload(PayloadName)),Block("{",Statement(Expr(break,BreakLabel(Identifier))),"}")))),"}")))),"}")))

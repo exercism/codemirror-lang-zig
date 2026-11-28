@@ -1,0 +1,16 @@
+# asm
+
+fn exit() usize {
+  return asm volatile ("syscall"
+                       // output
+                       : [ret] "={rax}" (-> usize),
+                       // input
+                       : [number] "{rax}" (number),
+                         [arg1] "{rdi}" (arg1),
+                       // clobbers
+                       : "rcx", "r11");
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(Expr(return,Expr(AsmExpr(asm,volatile,AsmParams("(",Expr(TypeExpr(StringLiteral)),LineComment,AsmOutput(AsmOutList(AsmOutputItem(Identifier,StringLiteral,"(",TypeExpr(Identifier),")")),LineComment,AsmInput(AsmInList(AsmInputItem(Identifier,StringLiteral,"(",Expr(TypeExpr(Identifier)),")"),AsmInputItem(Identifier,StringLiteral,"(",Expr(TypeExpr(Identifier)),")")),LineComment,AsmClobbers(AsmClobList(StringLiteral,StringLiteral)))),")"))))),"}")))

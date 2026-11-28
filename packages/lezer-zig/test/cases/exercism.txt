@@ -1,0 +1,115 @@
+# function, parameter and payload names
+
+pub fn total(items: []const u8, comptime limit: usize) u32 {
+    var sum: u32 = 0;
+    for (items, 0..) |item, i| {
+        if (i < limit) sum += item;
+    }
+    return sum;
+}
+
+==>
+
+Program(pub,Decl(FnProto(fn,FnName,ParamDeclList("(",ParamDecl(ParamName,ParamType(TypeExpr(PrefixTypeOp(SliceTypeStart,const),Identifier))),ParamDecl(comptime,ParamName,ParamType(TypeExpr(Identifier))),")"),TypeExpr(Identifier)),Block("{",Statement(VarDeclProto(var,Name,TypeExpr(Identifier)),Expr(TypeExpr(Integer))),Statement(LoopStatement(ForStatement(ForPrefix(for,"(",ForArgList(ForItem(Expr(TypeExpr(Identifier))),ForItem(Expr(TypeExpr(Integer)))),")",PtrListPayload(PayloadName,PayloadName)),Block("{",Statement(IfStatement(IfPrefix(if,"(",Expr(BinaryExpr(Expr(TypeExpr(Identifier)),CompareOp,Expr(TypeExpr(Identifier)))),")"),AssignExpr(Expr(TypeExpr(Identifier)),AssignOp,Expr(TypeExpr(Identifier))))),"}")))),Statement(Expr(return,Expr(TypeExpr(Identifier)))),"}")))
+
+# calls and method calls
+
+const x = foo(1) + list.append(2) + .init(3);
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(BinaryExpr(Expr(BinaryExpr(Expr(TypeExpr(Callee,FnCallArgs("(",Expr(TypeExpr(Integer)),")"))),AdditionOp,Expr(TypeExpr(Identifier,MethodCall(Callee,FnCallArgs("(",Expr(TypeExpr(Integer)),")")))))),AdditionOp,Expr(TypeExpr(Callee,FnCallArgs("(",Expr(TypeExpr(Integer)),")"))))))))
+
+# field access is not a call
+
+const y = a.b.c;
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(TypeExpr(Identifier,SuffixOp(FieldAccess(Identifier)),SuffixOp(FieldAccess(Identifier)))))))
+
+# struct fields
+
+const Point = struct {
+    x: i32 = 0,
+    y: i32,
+
+    pub fn init() Point {
+        return .{ .x = 1, .y = 2 };
+    }
+};
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(TypeExpr(ContainerDecl(ContainerDeclType(struct),ContainerBlock("{",ContainerField(FieldName,TypeExpr(Identifier),Expr(TypeExpr(Integer))),ContainerField(FieldName,TypeExpr(Identifier)),pub,Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(Expr(return,Expr(TypeExpr(InitList("{",FieldInit(Identifier,Expr(TypeExpr(Integer))),FieldInit(Identifier,Expr(TypeExpr(Integer))),"}"))))),"}")),"}")))))))
+
+# catch with payload
+
+fn f() !void {
+    const n = parse() catch |err| return err;
+    _ = n;
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(VarDeclProto(const,Name),Expr(BinaryExpr(Expr(TypeExpr(Callee,FnCallArgs("(",")"))),BitwiseOp(catch,Payload(PayloadName)),Expr(return,Expr(TypeExpr(Identifier)))))),Statement(Expr(TypeExpr(Identifier)),AssignOp,Expr(TypeExpr(Identifier))),"}")))
+
+# switch with capture
+
+fn f(v: ?u8) u8 {
+    return switch (v orelse 0) {
+        0 => 1,
+        1...9 => |d| d,
+        else => 0,
+    };
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",ParamDecl(ParamName,ParamType(TypeExpr(PrefixTypeOp,Identifier))),")"),TypeExpr(Identifier)),Block("{",Statement(Expr(return,Expr(TypeExpr(SwitchExpr(switch,"(",Expr(BinaryExpr(Expr(TypeExpr(Identifier)),BitwiseOp(orelse),Expr(TypeExpr(Integer)))),")",SwitchBlock("{",SwitchProng(SwitchCase(SwitchItem(Expr(TypeExpr(Integer)))),SingleAssignExpr(Expr(TypeExpr(Integer)))),SwitchProng(SwitchCase(SwitchItem(Expr(TypeExpr(Integer)),Expr(TypeExpr(Integer)))),PtrIndexPayload(PayloadName),SingleAssignExpr(Expr(TypeExpr(Identifier)))),SwitchProng(SwitchCase(else),SingleAssignExpr(Expr(TypeExpr(Integer)))),"}")))))),"}")))
+
+# labeled switch
+
+fn f(x: u8) u8 {
+    return sw: switch (x) {
+        0 => 1,
+        else => |v| continue :sw v - 1,
+    };
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",ParamDecl(ParamName,ParamType(TypeExpr(Identifier))),")"),TypeExpr(Identifier)),Block("{",Statement(Expr(return,Expr(TypeExpr(LabeledTypeExpr(BlockLabel(Identifier),SwitchExpr(switch,"(",Expr(TypeExpr(Identifier)),")",SwitchBlock("{",SwitchProng(SwitchCase(SwitchItem(Expr(TypeExpr(Integer)))),SingleAssignExpr(Expr(TypeExpr(Integer)))),SwitchProng(SwitchCase(else),PtrIndexPayload(PayloadName),SingleAssignExpr(Expr(continue,BreakLabel(Identifier),Expr(BinaryExpr(Expr(TypeExpr(Identifier)),AdditionOp,Expr(TypeExpr(Integer))))))),"}"))))))),"}")))
+
+# labeled switch statement
+
+fn f(x: u8) void {
+    sw: switch (x) {
+        0 => {},
+        else => continue :sw 0,
+    }
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",ParamDecl(ParamName,ParamType(TypeExpr(Identifier))),")"),TypeExpr(Identifier)),Block("{",Statement(BlockLabel(Identifier),SwitchExpr(switch,"(",Expr(TypeExpr(Identifier)),")",SwitchBlock("{",SwitchProng(SwitchCase(SwitchItem(Expr(TypeExpr(Integer)))),SingleAssignExpr(Expr(Block("{","}")))),SwitchProng(SwitchCase(else),SingleAssignExpr(Expr(continue,BreakLabel(Identifier),Expr(TypeExpr(Integer))))),"}"))),"}")))
+
+# booleans, null and undefined
+
+var a: ?bool = null;
+var b = true and false;
+var c: [4]u8 = undefined;
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(var,Name,TypeExpr(PrefixTypeOp,Identifier)),Expr(TypeExpr(null)))),Decl(GlobalVarDecl(VarDeclProto(var,Name),Expr(BinaryExpr(Expr(TypeExpr(Boolean(true))),and,Expr(TypeExpr(Boolean(false))))))),Decl(GlobalVarDecl(VarDeclProto(var,Name,TypeExpr(PrefixTypeOp(ArrayTypeStart(Expr(TypeExpr(Integer)))),Identifier)),Expr(TypeExpr(undefined)))))
+
+# decl literal and error union
+
+pub fn init(gpa: std.mem.Allocator) error{OutOfMemory}!Self {
+    return .{ .list = try .initCapacity(gpa, 4) };
+}
+
+==>
+
+Program(pub,Decl(FnProto(fn,FnName,ParamDeclList("(",ParamDecl(ParamName,ParamType(TypeExpr(Identifier,SuffixOp(FieldAccess(Identifier)),SuffixOp(FieldAccess(Identifier))))),")"),TypeExpr(ErrorUnionExpr(ErrorSetDecl(error,ErrBlock("{",Identifier,"}")),TypeExpr(Identifier)))),Block("{",Statement(Expr(return,Expr(TypeExpr(InitList("{",FieldInit(Identifier,Expr(PrefixExpr(PrefixOp(try),TypeExpr(Callee,FnCallArgs("(",Expr(TypeExpr(Identifier)),Expr(TypeExpr(Integer)),")"))))),"}"))))),"}")))

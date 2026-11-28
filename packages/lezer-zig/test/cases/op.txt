@@ -1,0 +1,45 @@
+# prec mult add
+
+fn f() noreturn {
+  var a =  1 * 2  + 9;
+  var b = (1 * 2) + 9;
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(VarDeclProto(var,Name),Expr(BinaryExpr(Expr(BinaryExpr(Expr(TypeExpr(Integer)),MultiplyOp,Expr(TypeExpr(Integer)))),AdditionOp,Expr(TypeExpr(Integer))))),Statement(VarDeclProto(var,Name),Expr(BinaryExpr(Expr(TypeExpr(GroupedExpr("(",Expr(BinaryExpr(Expr(TypeExpr(Integer)),MultiplyOp,Expr(TypeExpr(Integer)))),")"))),AdditionOp,Expr(TypeExpr(Integer))))),"}")))
+
+# prec add mult
+
+fn f() noreturn {
+  var a = 1 +  2 * 9;
+  var b = 1 + (2 * 9);
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(VarDeclProto(var,Name),Expr(BinaryExpr(Expr(TypeExpr(Integer)),AdditionOp,Expr(BinaryExpr(Expr(TypeExpr(Integer)),MultiplyOp,Expr(TypeExpr(Integer))))))),Statement(VarDeclProto(var,Name),Expr(BinaryExpr(Expr(TypeExpr(Integer)),AdditionOp,Expr(TypeExpr(GroupedExpr("(",Expr(BinaryExpr(Expr(TypeExpr(Integer)),MultiplyOp,Expr(TypeExpr(Integer)))),")")))))),"}")))
+
+# prec * ...
+
+fn f() noreturn {
+  var a = 1 ||  2 *|  3 *%  4 **  5 %  6 /  7 * 8;
+  var a = 1 || (2 *| (3 *% (4 ** (5 % (6 / (7 * 8))))));
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(VarDeclProto(var,Name),Expr(BinaryExpr(Expr(BinaryExpr(Expr(BinaryExpr(Expr(BinaryExpr(Expr(BinaryExpr(Expr(BinaryExpr(Expr(BinaryExpr(Expr(TypeExpr(Integer)),MultiplyOp,Expr(TypeExpr(Integer)))),MultiplyOp,Expr(TypeExpr(Integer)))),MultiplyOp,Expr(TypeExpr(Integer)))),MultiplyOp,Expr(TypeExpr(Integer)))),MultiplyOp,Expr(TypeExpr(Integer)))),MultiplyOp,Expr(TypeExpr(Integer)))),MultiplyOp,Expr(TypeExpr(Integer))))),Statement(VarDeclProto(var,Name),Expr(BinaryExpr(Expr(TypeExpr(Integer)),MultiplyOp,Expr(TypeExpr(GroupedExpr("(",Expr(BinaryExpr(Expr(TypeExpr(Integer)),MultiplyOp,Expr(TypeExpr(GroupedExpr("(",Expr(BinaryExpr(Expr(TypeExpr(Integer)),MultiplyOp,Expr(TypeExpr(GroupedExpr("(",Expr(BinaryExpr(Expr(TypeExpr(Integer)),MultiplyOp,Expr(TypeExpr(GroupedExpr("(",Expr(BinaryExpr(Expr(TypeExpr(Integer)),MultiplyOp,Expr(TypeExpr(GroupedExpr("(",Expr(BinaryExpr(Expr(TypeExpr(Integer)),MultiplyOp,Expr(TypeExpr(GroupedExpr("(",Expr(BinaryExpr(Expr(TypeExpr(Integer)),MultiplyOp,Expr(TypeExpr(Integer)))),")"))))),")"))))),")"))))),")"))))),")"))))),")")))))),"}")))
+
+# prec assign bitshift prefix
+
+fn f() noreturn {
+  var a = 1;
+
+  a *=  1 <<  -a;
+  a *= (1 << (-a));
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(VarDeclProto(var,Name),Expr(TypeExpr(Integer))),Statement(Expr(TypeExpr(Identifier)),AssignOp,Expr(BinaryExpr(Expr(TypeExpr(Integer)),BitShiftOp,Expr(PrefixExpr(PrefixOp,TypeExpr(Identifier)))))),Statement(Expr(TypeExpr(Identifier)),AssignOp,Expr(TypeExpr(GroupedExpr("(",Expr(BinaryExpr(Expr(TypeExpr(Integer)),BitShiftOp,Expr(TypeExpr(GroupedExpr("(",Expr(PrefixExpr(PrefixOp,TypeExpr(Identifier))),")"))))),")")))),"}")))

@@ -17,7 +17,7 @@ export const highlighting = styleTags({
 	"FieldAccess/Identifier": t.propertyName,
 	Callee: t.function(t.variableName),
 	"MethodCall/Callee": t.function(t.propertyName),
-	Boolean: t.bool,
+	"true false": t.bool,
 	"null undefined": t.null,
 	"orelse catch": t.controlKeyword,
 	"VarDeclProto/TypeExpr/Identifier FnProto/TypeExpr/Identifier ContainerField/TypeExpr/Identifier ParamType/TypeExpr/Identifier":

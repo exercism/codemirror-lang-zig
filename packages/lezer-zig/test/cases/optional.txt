@@ -1,0 +1,7 @@
+# type
+
+const o : ?u32 = 11;
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name,TypeExpr(PrefixTypeOp,Identifier)),Expr(TypeExpr(Integer)))))

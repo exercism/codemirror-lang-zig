@@ -1,0 +1,7 @@
+# anyframe
+
+const a : anyframe;
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name,TypeExpr(anyframe)))))

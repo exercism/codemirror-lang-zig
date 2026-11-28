@@ -1,0 +1,126 @@
+# One fn proto
+
+fn one() u32;
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier))))
+
+# One fn proto w arg
+
+fn one(a : u32) u32;
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",ParamDecl(ParamName,ParamType(TypeExpr(Identifier))),")"),TypeExpr(Identifier))))
+
+# Two fn protos
+
+fn one(a : u32, b: string) noreturn;
+fn two(a : u32, b: string) u32;
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",ParamDecl(ParamName,ParamType(TypeExpr(Identifier))),ParamDecl(ParamName,ParamType(TypeExpr(Identifier))),")"),TypeExpr(Identifier))),Decl(FnProto(fn,FnName,ParamDeclList("(",ParamDecl(ParamName,ParamType(TypeExpr(Identifier))),ParamDecl(ParamName,ParamType(TypeExpr(Identifier))),")"),TypeExpr(Identifier))))
+
+# Two fns
+
+fn one(a : u32, b: string) noreturn { }
+fn two(a : u32, b: string) noreturn { }
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",ParamDecl(ParamName,ParamType(TypeExpr(Identifier))),ParamDecl(ParamName,ParamType(TypeExpr(Identifier))),")"),TypeExpr(Identifier)),Block("{","}")),Decl(FnProto(fn,FnName,ParamDeclList("(",ParamDecl(ParamName,ParamType(TypeExpr(Identifier))),ParamDecl(ParamName,ParamType(TypeExpr(Identifier))),")"),TypeExpr(Identifier)),Block("{","}")))
+
+# pub
+
+pub fn main() u32;
+
+==>
+
+Program(pub,Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier))))
+
+# Err union ret
+
+fn fun() !u32;
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier))))
+
+# Type proto
+
+const a : fn () u32 = f;
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name,TypeExpr(FnProto(fn,ParamDeclList("(",")"),TypeExpr(Identifier)))),Expr(TypeExpr(Identifier)))))
+
+# export
+
+export fn cfun() u32;
+
+==>
+
+Program(Decl(export,FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier))))
+
+# extern
+
+extern "c" fn atan2(a: f64, b: f64) f64;
+
+==>
+
+Program(Decl(extern,StringLiteralSingle,FnProto(fn,FnName,ParamDeclList("(",ParamDecl(ParamName,ParamType(TypeExpr(Identifier))),ParamDecl(ParamName,ParamType(TypeExpr(Identifier))),")"),TypeExpr(Identifier))))
+
+# inline
+
+inline fn f1() noreturn;
+
+==>
+
+Program(Decl(inline,FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier))))
+
+# noinline
+
+noinline fn f1() noreturn;
+
+==>
+
+Program(Decl(noinline,FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier))))
+
+# byte align
+
+fn f() align(64) noreturn {
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),ByteAlign(align,"(",Expr(TypeExpr(Integer)),")"),TypeExpr(Identifier)),Block("{","}")))
+
+# addr space
+
+fn f() addrspace(something) noreturn {
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),AddrSpace(addrspace,"(",Expr(TypeExpr(Identifier)),")"),TypeExpr(Identifier)),Block("{","}")))
+
+# link section
+
+fn f() linksection(".text") noreturn {
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),LinkSection(linksection,"(",Expr(TypeExpr(StringLiteral)),")"),TypeExpr(Identifier)),Block("{","}")))
+
+# callconv
+
+fn f() callconv(.Async) !u64 {
+  return 0;
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),CallConv(callconv,"(",Expr(TypeExpr(Identifier)),")"),TypeExpr(Identifier)),Block("{",Statement(Expr(return,Expr(TypeExpr(Integer)))),"}")))

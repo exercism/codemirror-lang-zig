@@ -1,0 +1,27 @@
+# plain
+
+test  {
+}
+
+==>
+
+Program(TestDecl(test,Block("{","}")))
+
+# named
+
+test "check" {
+}
+
+==>
+
+Program(TestDecl(test,TestName(StringLiteralSingle),Block("{","}")))
+
+# named with try
+
+test "check" {
+  try check();
+}
+
+==>
+
+Program(TestDecl(test,TestName(StringLiteralSingle),Block("{",Statement(Expr(PrefixExpr(PrefixOp(try),TypeExpr(Callee,FnCallArgs("(",")"))))),"}")))

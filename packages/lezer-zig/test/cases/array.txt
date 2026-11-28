@@ -1,0 +1,25 @@
+# access
+
+fn main () noreturn {
+  return a[0];
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(Expr(return,Expr(TypeExpr(Identifier,SuffixOp(ArrayAccess(Expr(TypeExpr(Integer)))))))),"}")))
+
+# type
+
+var a : [10]u8 = undefined;
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(var,Name,TypeExpr(PrefixTypeOp(ArrayTypeStart(Expr(TypeExpr(Integer)))),Identifier)),Expr(TypeExpr(undefined)))))
+
+# sentinel type
+
+var a : [10:0]u8 = undefined;
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(var,Name,TypeExpr(PrefixTypeOp(ArrayTypeStart(Expr(TypeExpr(Integer)),Expr(TypeExpr(Integer)))),Identifier)),Expr(TypeExpr(undefined)))))

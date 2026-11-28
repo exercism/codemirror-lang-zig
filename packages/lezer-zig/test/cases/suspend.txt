@@ -1,0 +1,27 @@
+# nosuspend expr
+
+const a : u32 = nosuspend 0;
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name,TypeExpr(Identifier)),Expr(nosuspend,Expr(TypeExpr(Integer))))))
+
+# nosuspend stmnt
+
+fn fun() noreturn {
+  nosuspend a = 0;
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(nosuspend,BlockExprStatement(AssignExpr(Expr(TypeExpr(Identifier)),AssignOp,Expr(TypeExpr(Integer))))),"}")))
+
+# suspend stmnt
+
+fn fun() noreturn {
+  suspend a;
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(suspend,BlockExprStatement(AssignExpr(Expr(TypeExpr(Identifier))))),"}")))

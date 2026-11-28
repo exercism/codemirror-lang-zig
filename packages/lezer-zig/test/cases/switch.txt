@@ -1,0 +1,56 @@
+# empty
+
+fn fun() noreturn {
+  switch (a) { }
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(SwitchExpr(switch,"(",Expr(TypeExpr(Identifier)),")",SwitchBlock("{","}"))),"}")))
+
+# prong
+
+fn fun() noreturn {
+  switch (a) {
+  1 => one()
+  }
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(SwitchExpr(switch,"(",Expr(TypeExpr(Identifier)),")",SwitchBlock("{",SwitchProng(SwitchCase(SwitchItem(Expr(TypeExpr(Integer)))),SingleAssignExpr(Expr(TypeExpr(Callee,FnCallArgs("(",")"))))),"}"))),"}")))
+
+# else
+
+fn fun() noreturn {
+  switch (a) {
+  else => one()
+  }
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(SwitchExpr(switch,"(",Expr(TypeExpr(Identifier)),")",SwitchBlock("{",SwitchProng(SwitchCase(else),SingleAssignExpr(Expr(TypeExpr(Callee,FnCallArgs("(",")"))))),"}"))),"}")))
+
+# expr
+
+const a = switch (tag) {
+  .linux => 1,
+  else => 2
+};
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name),Expr(TypeExpr(SwitchExpr(switch,"(",Expr(TypeExpr(Identifier)),")",SwitchBlock("{",SwitchProng(SwitchCase(SwitchItem(Expr(TypeExpr(Identifier)))),SingleAssignExpr(Expr(TypeExpr(Integer)))),SwitchProng(SwitchCase(else),SingleAssignExpr(Expr(TypeExpr(Integer)))),"}")))))))
+
+# inline
+
+fn f1() noreturn {
+  switch (a) {
+  inline 0, 1 => |i| f2(i)
+  }
+}
+
+==>
+
+Program(Decl(FnProto(fn,FnName,ParamDeclList("(",")"),TypeExpr(Identifier)),Block("{",Statement(SwitchExpr(switch,"(",Expr(TypeExpr(Identifier)),")",SwitchBlock("{",SwitchProng(inline,SwitchCase(SwitchItem(Expr(TypeExpr(Integer))),SwitchItem(Expr(TypeExpr(Integer)))),PtrIndexPayload(PayloadName),SingleAssignExpr(Expr(TypeExpr(Callee,FnCallArgs("(",Expr(TypeExpr(Identifier)),")"))))),"}"))),"}")))

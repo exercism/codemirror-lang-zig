@@ -1,0 +1,7 @@
+# grouped
+
+const a : u32 = (1 + 3) * 4;
+
+==>
+
+Program(Decl(GlobalVarDecl(VarDeclProto(const,Name,TypeExpr(Identifier)),Expr(BinaryExpr(Expr(TypeExpr(GroupedExpr("(",Expr(BinaryExpr(Expr(TypeExpr(Integer)),AdditionOp,Expr(TypeExpr(Integer)))),")"))),MultiplyOp,Expr(TypeExpr(Integer)))))))
