@@ -5,11 +5,24 @@ import {
 	delimitedIndent,
 	foldNodeProp,
 	foldInside,
+	LanguageSupport,
 } from "@codemirror/language"
 
-import { parser } from "@ndim/lezer-zig"
+import { parser } from "@exercism/lezer-zig"
+
+import { zigCompletionSources } from "./complete.js"
+
+export {
+	keywords,
+	snippets,
+	builtinCompletionSource,
+	localCompletionSource,
+	memberCompletionSource,
+	zigCompletionSources,
+} from "./complete.js"
 
 export const zigLanguage = LRLanguage.define({
+	name: "zig",
 	parser: parser.configure({
 		props: [
 			indentNodeProp.add({
@@ -33,3 +46,11 @@ export const zigLanguage = LRLanguage.define({
 		indentOnInput: /^\s*(?:\{|\})$/,
 	},
 })
+
+/// Zig support, with highlighting, indentation, folding and completion.
+export function zig() {
+	return new LanguageSupport(
+		zigLanguage,
+		zigCompletionSources.map((autocomplete) => zigLanguage.data.of({ autocomplete })),
+	)
+}

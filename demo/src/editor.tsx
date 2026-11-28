@@ -6,14 +6,14 @@ import { defaultKeymap } from "@codemirror/commands";
 import { indentUnit } from "@codemirror/language";
 import { basicSetup } from "codemirror";
 
-import { zigLanguage } from "@ndim/codemirror-lang-zig";
+import { zig } from "@exercism/codemirror-lang-zig";
 
 import { useCodeMirror } from "./codemirror.js";
 
 const getExtensions = (readOnly: boolean) => [
   indentUnit.of("\t"),
   basicSetup,
-  zigLanguage,
+  zig(),
   keymap.of(defaultKeymap),
   EditorView.editable.of(!readOnly),
 ];
