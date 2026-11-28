@@ -120,6 +120,11 @@ describe("struct members", () => {
 		expect(l).toContain("len")
 	})
 
+	it("offers members on a variable of a struct type", async () => {
+		let code = point.replace("self.‸", "self.x") + "fn g() void {\n    var p = Point.init();\n    _ = p.‸\n}"
+		expect(await labels(code)).toContain("len")
+	})
+
 	it("offers enum values", async () => {
 		expect(await labels("const Color = enum { red, green };\nconst c = Color.‸")).toEqual(["red", "green"])
 	})

@@ -31,7 +31,7 @@ new EditorView({
 - Snippets for functions, structs, enums, unions, error sets, `if`, `while`, `for`, `switch`, `try`, `catch`, `defer` and test blocks.
 - Members after `std.`, `std.mem.`, `std.fmt.`, `std.ascii.`, `std.math.`, `std.testing.`, `std.debug.`, `std.sort.`, `std.heap.`, `std.unicode.`, `std.meta.` and `std.enums.`. It follows aliases such as `const mem = std.mem;`.
 - Methods of `std.ArrayList` and `std.AutoHashMap`, on the type and on variables or parameters declared with those types.
-- Fields and methods after `self.`, and after the name of a struct or enum declared in the file.
+- Fields and methods after `self.`, after the name of a struct or enum declared in the file, and after a variable declared with that type.
 - Names declared in the file that are in scope at the cursor: functions, constants, variables, parameters and captures such as `|item|`. In a block, a local is offered only after its declaration.
 
 `packages/codemirror-lang-zig/bin/extract-std.py` builds `src/std.ts` from the Zig standard library source. The lists come from Zig 0.17.0 and hold only names and signatures. Deprecated names, such as `std.mem.indexOf`, are still offered, ranked lower.

@@ -309,7 +309,8 @@ export const memberCompletionSource: CompletionSource = (context) => {
 	let from = match.to - word.length
 	let path = normalisePath(match.text.slice(0, dot))
 	let doc = context.state.doc
-	let key = resolve(path, fileAliases(doc.toString()))
+	let aliases = fileAliases(doc.toString())
+	let key = resolve(path, aliases)
 	if (key) {
 		let options = memberLists[key].map((e) => ({ ...e }))
 		return { from, options, validFor: identifier }
@@ -325,7 +326,9 @@ export const memberCompletionSource: CompletionSource = (context) => {
 				break
 			}
 	} else if (!path.includes(".")) {
-		block = findContainer(doc, tree.topNode, head)
+		// A variable such as `var p = Point.init();` or `p: Point` has the members of `Point`.
+		let typeName = aliases.get(head)?.split(".")[0]
+		block = findContainer(doc, tree.topNode, head) ?? (typeName ? findContainer(doc, tree.topNode, typeName) : null)
 	}
 	if (!block) return null
 	return { from, options: containerMembers(doc, block), validFor: identifier }
