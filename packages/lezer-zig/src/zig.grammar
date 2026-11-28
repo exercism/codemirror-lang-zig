@@ -1,4 +1,6 @@
 @precedence {
+  callee
+  fieldName
   fncallargs @right
   suffix @left
   labeledStatement
@@ -56,17 +58,25 @@ Decl {
   | (kw<"export"> | (kw<"extern"> StringLiteralSingle?))? kw<"threadlocal">? GlobalVarDecl
 }
 
-FnProto { kw<"fn"> Identifier? ParamDeclList ByteAlign? AddrSpace? CallConv? LinkSection? "!"? TypeExpr }
+FnProto { kw<"fn"> FnName? ParamDeclList ByteAlign? AddrSpace? CallConv? LinkSection? "!"? TypeExpr }
 
 VarDeclProto { ( kw<"const"> | kw<"var"> ) Name (":" TypeExpr)? ByteAlign? AddrSpace? LinkSection? }
 
 GlobalVarDecl { VarDeclProto ("=" Expr)? ";" }
 
 ContainerField {
-  DocComment? (!curlyRight kw<"comptime">)? /*!KEYWORD_fn*/ (Identifier ":")? TypeExpr ByteAlign? ("=" Expr)?
+  DocComment? (!curlyRight kw<"comptime">)? /*!KEYWORD_fn*/ (FieldName ":")? TypeExpr ByteAlign? ("=" Expr)?
 }
 
 Name { identifier }
+
+FnName { identifier }
+
+FieldName { !fieldName identifier }
+
+ParamName { !fieldName identifier }
+
+PayloadName { identifier }
 
 //// Block level.
 
@@ -78,7 +88,7 @@ Statement {
   | kw<"errdefer"> Payload? BlockExprStatement
   | !statement IfStatement
   | labeledStatement
-  | !curlyRight SwitchExpr
+  | !curlyRight BlockLabel? SwitchExpr
   //| (AssignExpr | Expr) ";"
   | varDeclExprStatement
 }
@@ -143,7 +153,7 @@ primaryExpr {
   | kw<"break"> BreakLabel? Expr?
   | !primary kw<"comptime"> Expr
   | !primary kw<"nosuspend"> Expr
-  | kw<"continue"> BreakLabel?
+  | kw<"continue"> (BreakLabel Expr?)?
   | kw<"resume"> Expr
   | kw<"return"> Expr?
   | BlockLabel? LoopExpr
@@ -177,7 +187,7 @@ TypeExpr { PrefixTypeOp* (ErrorUnionExpr | suffixExpr) }
 ErrorUnionExpr { suffixExpr !curlyRight "!" TypeExpr }
 
 suffixExpr {
-  !primary primaryTypeExpr (!suffix SuffixOp | FnCallArgs)*
+  !primary primaryTypeExpr (!suffix SuffixOp | FnCallArgs | !suffix MethodCall)*
 }
 
 primaryTypeExpr {
@@ -185,13 +195,18 @@ primaryTypeExpr {
   | CharLiteral
   | ContainerDecl
   | "." Identifier
+  | "." Callee FnCallArgs
   | "." InitList
   | ErrorSetDecl
   | Float
   | FnProto
   | GroupedExpr
   | LabeledTypeExpr
+  | Boolean
+  | kw<"null">
+  | kw<"undefined">
   | Identifier
+  | Callee FnCallArgs
   | IfTypeExpr
   | Integer
   | !primary kw<"comptime"> TypeExpr
@@ -212,7 +227,7 @@ GroupedExpr { "(" Expr ")" }
 
 IfTypeExpr { IfPrefix TypeExpr (!else kw<"else"> Payload? TypeExpr)? }
 
-LabeledTypeExpr { BlockLabel Block | BlockLabel? LoopTypeExpr }
+LabeledTypeExpr { BlockLabel (Block | SwitchExpr) | BlockLabel? LoopTypeExpr }
 
 LoopTypeExpr {
   // this is for the inline in SwitchProng
@@ -272,7 +287,7 @@ CallConv { kw<"callconv"> "(" Expr ")" }
 ParamDeclList { "(" list<ParamDecl> ")" }
 
 ParamDecl {
-  DocComment? (kw<"noalias"> | kw<"comptime">)? (Identifier ":")? ParamType
+  DocComment? (kw<"noalias"> | kw<"comptime">)? (ParamName ":")? ParamType
   | "..."
 }
 
@@ -288,13 +303,13 @@ ForPrefix { kw<"for"> "(" ForArgList ")" PtrListPayload }
 
 //// Payloads
 
-Payload { "|" Identifier "|" }
+Payload { "|" PayloadName "|" }
 
-PtrPayload { "|" Star? Identifier "|" }
+PtrPayload { "|" Star? PayloadName "|" }
 
-PtrIndexPayload { "|" "*"? Identifier ("," Identifier)* "|" }
+PtrIndexPayload { "|" "*"? PayloadName ("," PayloadName)* "|" }
 
-PtrListPayload { "|" "*"? Identifier ("," "*"? Identifier)* ","? "|" }
+PtrListPayload { "|" "*"? PayloadName ("," "*"? PayloadName)* ","? "|" }
 
 Star { "*" }
 
@@ -343,6 +358,7 @@ Slice { "[" Expr ".." (Expr? (~ambigColon ":" Expr)?)? "]" }
 Deref { ".*" }
 Unwrap { ".?" }
 FieldAccess { "." Identifier }
+MethodCall { "." Callee FnCallArgs }
 
 SuffixOp { Slice | ArrayAccess | FieldAccess | Deref | Unwrap }
 
@@ -383,6 +399,9 @@ ByteAlign { kw<"align"> "(" Expr ")" }
 
 Identifier { identifier }
 
+// A name directly followed by "(", so calls can be highlighted.
+Callee { !callee identifier }
+
 BuiltinIdentifier { builtinIdentifier }
 
 StringLiteral { stringLiteralSingle | multiStringLiteral }
@@ -394,6 +413,8 @@ DocComment { (!docComment docComment)+ }
 LineComment { lineComment2 | lineComment4 }
 
 @skip { whitespace | LineComment }
+
+Boolean { kw<"true"> | kw<"false"> }
 
 kw<term> { @specialize[@name={term}]<identifier, term> }
 
