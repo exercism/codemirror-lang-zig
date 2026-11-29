@@ -16,4 +16,4 @@ import { parser } from "@exercism/lezer-zig"
 const tree = parser.parse("const x: u8 = 1;")
 ```
 
-The source, tests and credits are in [exercism/codemirror-lang-zig](https://github.com/exercism/codemirror-lang-zig).
+The source and tests are in [exercism/codemirror-lang-zig](https://github.com/exercism/codemirror-lang-zig).

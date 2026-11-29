@@ -23,4 +23,4 @@ new EditorView({
 
 `zig fmt` indents with 4 spaces, so the editor should set a 4-space indent unit.
 
-The source, tests and credits are in [exercism/codemirror-lang-zig](https://github.com/exercism/codemirror-lang-zig).
+The source and tests are in [exercism/codemirror-lang-zig](https://github.com/exercism/codemirror-lang-zig).
