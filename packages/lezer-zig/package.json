@@ -1,6 +1,6 @@
 {
 	"name": "@exercism/lezer-zig",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Lezer grammar for the Zig language",
 	"keywords": [
 		"zig",
