@@ -1,7 +1,7 @@
 {
 	"name": "@exercism/codemirror-lang-zig",
 	"type": "module",
-	"version": "0.2.0",
+	"version": "1.0.0",
 	"description": "Zig language support for CodeMirror, with completion",
 	"keywords": [
 		"zig",
@@ -25,7 +25,7 @@
 		"@codemirror/autocomplete": "^6.18.0",
 		"@codemirror/language": "^6.12.4",
 		"@codemirror/state": "^6.5.0",
-		"@exercism/lezer-zig": "^0.2.0",
+		"@exercism/lezer-zig": "^1.0.0",
 		"@lezer/common": "^1.5.2"
 	},
 	"files": [

@@ -9,6 +9,14 @@ This repo gives CodeMirror 6 support for [Zig](https://ziglang.org/), for the ed
 
 This is a fork of Joel Gustafson's [nDimensional/codemirror-lang-zig](https://github.com/nDimensional/codemirror-lang-zig), which updated the grammar to Zig 0.16. That repo is itself a fork of Matt Mundell's [codemirror-lang-zig](https://git.sr.ht/~mattmundell/codemirror-lang-zig) on SourceHut. Most of the grammar tests in `packages/lezer-zig/test/cases` come from Matt Mundell's repo. Both are MIT licensed.
 
+## Install
+
+```sh
+npm install @exercism/codemirror-lang-zig
+```
+
+The grammar is a dependency of this package, so it installs too.
+
 ## Usage
 
 ```js
@@ -44,6 +52,6 @@ npm run build
 npm test
 ```
 
-`npm test` builds both packages and runs the tests with bun. The grammar tests are in `packages/lezer-zig/test/cases`, and the completion, highlighting and indentation tests are in `packages/codemirror-lang-zig/test`.
+`npm run build` builds both packages. `npm test` builds both packages and runs the tests with bun. The grammar tests are in `packages/lezer-zig/test/cases`, and the completion, highlighting and indentation tests are in `packages/codemirror-lang-zig/test`.
 
 `npm run dev --workspace=codemirror-lang-zig-demo` starts a demo editor.
