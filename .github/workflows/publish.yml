@@ -1,0 +1,38 @@
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Check the tag matches both package versions
+        run: |
+          for pkg in packages/lezer-zig packages/codemirror-lang-zig; do
+            version="v$(node -p "require('./${pkg}/package.json').version")"
+            if [ "${GITHUB_REF_NAME}" != "${version}" ]; then
+              echo "The tag ${GITHUB_REF_NAME} doesn't match the version ${version} in ${pkg}."
+              exit 1
+            fi
+          done
+      - run: npm ci
+      # npm test builds both packages, then runs the tests with bun.
+      - run: npm test
+      # The language package depends on the grammar, so the grammar goes first.
+      - run: npm publish --access public --workspace=@exercism/lezer-zig
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: npm publish --access public --workspace=@exercism/codemirror-lang-zig
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
