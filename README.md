@@ -15,7 +15,7 @@ This is a fork of Joel Gustafson's [nDimensional/codemirror-lang-zig](https://gi
 npm install @exercism/codemirror-lang-zig
 ```
 
-The grammar is a dependency of this package, so it installs too.
+This package depends on `@exercism/lezer-zig`, so npm installs that too.
 
 ## Usage
 
@@ -52,6 +52,6 @@ npm run build
 npm test
 ```
 
-`npm run build` builds both packages. `npm test` builds both packages and runs the tests with bun. The grammar tests are in `packages/lezer-zig/test/cases`, and the completion, highlighting and indentation tests are in `packages/codemirror-lang-zig/test`.
+`npm run build` builds `@exercism/lezer-zig` and `@exercism/codemirror-lang-zig`. `npm test` builds both, then runs the tests with bun. The grammar tests are in `packages/lezer-zig/test/cases`, and the completion, highlighting and indentation tests are in `packages/codemirror-lang-zig/test`.
 
 `npm run dev --workspace=codemirror-lang-zig-demo` starts a demo editor.
