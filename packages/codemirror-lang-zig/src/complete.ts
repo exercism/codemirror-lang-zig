@@ -3,7 +3,6 @@ import {
 	CompletionContext,
 	CompletionResult,
 	CompletionSource,
-	completeFromList,
 	ifNotIn,
 	snippetCompletion,
 } from "@codemirror/autocomplete"
@@ -12,6 +11,7 @@ import { Text } from "@codemirror/state"
 import { IterMode, NodeWeakMap, SyntaxNode, SyntaxNodeRef } from "@lezer/common"
 
 import { builtins, stdNamespaces, StdEntry } from "./std.js"
+import { completeWords } from "./complete-words.js"
 
 const keywordNames =
 	"addrspace align allowzero and anyframe anytype asm break callconv catch comptime const continue defer else enum errdefer error export extern fn for if inline linksection noalias noinline nosuspend opaque or orelse packed pub resume return struct suspend switch test threadlocal try union unreachable var volatile while"
@@ -334,11 +334,13 @@ export const memberCompletionSource: CompletionSource = (context) => {
 	return { from, options: containerMembers(doc, block), validFor: identifier }
 }
 
+const globalSource = completeWords([...snippets, ...keywords])
+
 /// The completion sources used by `zig()`.
 export const zigCompletionSources: CompletionSource[] = [
 	ifNotIn(dontComplete, (context: CompletionContext): CompletionResult | null => {
 		if (context.matchBefore(/[.@]\w*$/)) return null
-		return completeFromList([...snippets, ...keywords])(context) as CompletionResult | null
+		return globalSource(context) as CompletionResult | null
 	}),
 	builtinCompletionSource,
 	memberCompletionSource,
