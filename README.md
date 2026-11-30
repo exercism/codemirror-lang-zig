@@ -52,6 +52,10 @@ npm test
 
 `npm run dev --workspace=codemirror-lang-zig-demo` starts a demo editor.
 
+## Credits
+
+This is a fork of Joel Gustafson's [nDimensional/codemirror-lang-zig](https://github.com/nDimensional/codemirror-lang-zig), which updated the grammar to Zig 0.16. That repo is itself a fork of Matt Mundell's [codemirror-lang-zig](https://git.sr.ht/~mattmundell/codemirror-lang-zig) on SourceHut. Much of the grammar, and most of its tests in `packages/lezer-zig/test/cases` come from Matt Mundell's repo. Both are MIT licensed, and [LICENSE](LICENSE) has both notices.
+
 ## Contributing
 
 Please read about how to [contribute to Exercism](https://exercism.org/docs/building).
