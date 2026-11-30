@@ -10,6 +10,6 @@ permissions:
 
 jobs:
   publish:
-    uses: exercism/github-actions/.github/workflows/npm-publish.yml@24eaffc2219bda03ef96c9953daa56975a1cc353
+    uses: exercism/github-actions/.github/workflows/npm-publish.yml@b345a9550510f7f561935ecca6c85d8186dea783
     with:
       packages: packages/lezer-zig packages/codemirror-lang-zig
